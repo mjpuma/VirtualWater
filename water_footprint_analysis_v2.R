@@ -787,7 +787,15 @@ process_trade_data <- function(years) {
   
   log_message("Starting trade data processing")
   
-  trade_data <- read.csv("inputs/Trade_DetailedTradeMatrix_E_All_Data_(Normalized).csv") %>%
+  trade_data <- read.csv((function(legacy) local({
+    root <- Sys.getenv("FAOSTAT_DATA_DIR", unset = "")
+    if (!nzchar(root)) return(legacy)
+    p <- file.path(path.expand(root), "raw",
+                   Sys.getenv("FAOSTAT_SNAPSHOT", unset = "2026-11-19"),
+                   basename(legacy))
+    if (!file.exists(p)) stop("Configured FAOSTAT snapshot file missing: ", p)
+    p
+}))("inputs/Trade_DetailedTradeMatrix_E_All_Data_(Normalized).csv")) %>%
     select(
       reporter = Reporter.Country.Code,
       partner = Partner.Country.Code,
